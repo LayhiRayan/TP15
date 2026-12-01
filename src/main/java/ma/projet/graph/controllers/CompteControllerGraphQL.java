@@ -48,10 +48,19 @@ public class CompteControllerGraphQL {
     @MutationMapping
     @Transactional
     public Transaction addTransaction(@Argument TransactionRequest transaction) {
+        if (transaction == null || transaction.compteId() == null || transaction.type() == null)
+            throw new IllegalArgumentException("Le compte et le type d'opération sont obligatoires");
         if (transaction.montant() == null || transaction.montant() <= 0)
             throw new IllegalArgumentException("Le montant doit être supérieur à zéro");
         Compte compte = compteRepository.findById(transaction.compteId())
                 .orElseThrow(() -> new IllegalArgumentException("Compte " + transaction.compteId() + " not found"));
+        double nouveauSolde = transaction.type() == TypeTransaction.DEPOT
+                ? compte.getSolde() + transaction.montant()
+                : compte.getSolde() - transaction.montant();
+        if (nouveauSolde < 0)
+            throw new IllegalArgumentException("Solde insuffisant pour effectuer ce retrait");
+        compte.setSolde(nouveauSolde);
+        compteRepository.save(compte);
         Transaction entity = new Transaction();
         entity.setMontant(transaction.montant());
         entity.setDate(transaction.date());
