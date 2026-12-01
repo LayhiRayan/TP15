@@ -70,4 +70,3 @@ Réponse obtenue :
 }
 ```
 
-> La base H2 configurée en mémoire est réinitialisée au redémarrage de l’application. Si elle est vide, exécuter d’abord la mutation de création du compte.
